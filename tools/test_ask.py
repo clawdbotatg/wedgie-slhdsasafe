@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Every question written out in pqsafe.py fits its screen (ask() raises "too much to show" otherwise, and
+"""Every question written out in slhdsasafe.py fits its screen (ask() raises "too much to show" otherwise, and
 the chip test never sees the questions it stubs). Version 8 shipped "Add the chip key?" one pixel too tall.
     python3 tools/test_ask.py"""
 import ast, os, sys
 
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pqsafe.py")).read()
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "slhdsasafe.py")).read()
 
 
 def wrap(s, n):                         # ui.wrap: whole words, lines of at most n

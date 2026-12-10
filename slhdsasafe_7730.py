@@ -1,7 +1,7 @@
 # Copied from clawdbotatg/wedgie-safe de2611d (safe_7730.py) by tools/sync.py. Don't edit here.
 # Safe Signer: clear signing from ERC-7730 descriptors, in the wire format (Bacca's CBOR binding, v 29.09.26-1).
 # The host sends a bundle with the transaction (safe_clear): {8: [token-information], 13: [transaction-info]}, every
-# structure signed with algorithm 4, a Merkle proof to a root built into this app (pqsafe_roots.py, made by
+# structure signed with algorithm 4, a Merkle proof to a root built into this app (slhdsasafe_roots.py, made by
 # wedgie-dev wire/release.py from the public registry). Root "a": descriptors an auditor we trust signed (Cyfrin),
 # and tokens. Root "b": the rest of the registry, shown as "not audited". Root "c": clear-review's robot review
 # (github.com/clawdbotatg/clear-review): algorithm 5, a proof to the root of the round safe.py checked the signature
@@ -10,9 +10,9 @@
 #   read(tx, bundle) -> (title, lines) or a reason string it can't (the caller shows its red page with the reason)
 #   items(tx, bundle) -> (intent, owner, trust, [(label, text, kind)]): the same before it's drawn (tests)
 import binascii, hashlib
-import pqsafe_wire as w
-import pqsafe_roots as R
-import pqsafe_icons as I
+import slhdsasafe_wire as w
+import slhdsasafe_roots as R
+import slhdsasafe_icons as I
 
 # clear-review's key (its clear-review.pub): only rounds it signed are taken
 REVIEW_KEY = (0x6547ba38ee30aa55b77c7308f93d5e70def2def67bc9ffff458f511e669a25de,
@@ -290,14 +290,14 @@ def _values(ctx, call, v):
 
 
 def _amount(pic):
-    """The kind of an amount: "amount", or "amount<n>" with the token's picture n (pqsafe_icons, by address)."""
+    """The kind of an amount: "amount", or "amount<n>" with the token's picture n (slhdsasafe_icons, by address)."""
     return "amount" if pic is None else "amount%d" % pic
 
 
 def _text(ctx, call, param, val, i):
     """One value as (text, kind). kind: "amount", "addr", "safe" (this Safe), "warn" (red), "token?" (an amount of a
     token no list knows), "addr?" (a token no list knows), or None."""
-    import pqsafe as A
+    import slhdsasafe as A
     k = param[0]
     fam, size = param[1][0], param[1][1]
     safe = ctx.tx["safe"].lower()
@@ -365,7 +365,7 @@ def _text(ctx, call, param, val, i):
             if e[0] == n:
                 return e[1], None
         return str(n), "warn"           # a value the descriptor has no name for: the number, red (the registry's tests)
-    if k == 8:                          # trusted name: none are sent; the ones the wedgie knows itself (pqsafe_book)
+    if k == 8:                          # trusted name: none are sent; the ones the wedgie knows itself (slhdsasafe_book)
         if len(param) > 5 and param[5] == 1:
             raise Bad("interoperable address")
         a = _addr(val)
@@ -373,8 +373,8 @@ def _text(ctx, call, param, val, i):
             a = safe
         if a == safe:
             return a, "safe"
-        import pqsafe_book
-        n = pqsafe_book.name(a, safe, _hex(call.to) == safe)
+        import slhdsasafe_book
+        n = slhdsasafe_book.name(a, safe, _hex(call.to) == safe)
         if param[4]:                    # the descriptor expects the sender here (a swap's recipient): anyone else, red
             return (n or a), "else"
         if not n and 4 in (param[2] or ()):         # the descriptor says it's a token: its ticker, if a list knows it
@@ -405,8 +405,8 @@ def _fieldat(ctx, call, fi, out):
     of a Universal Router one as Python lists is more than the heap has."""
     b = ctx.b
     if w.load(b, w.at(b, w.at(b, fi, 1), 0)) == 14:
-        import pqsafe_8362
-        pqsafe_8362.switch_at(ctx, call, fi, out)
+        import slhdsasafe_8362
+        slhdsasafe_8362.switch_at(ctx, call, fi, out)
         return
     _field(ctx, call, w.load(b, fi), out)
 
@@ -458,8 +458,8 @@ def _field(ctx, call, f, out, pick=None):
             _calldata(ctx, call, label, param, v, ii, out)
             continue
         if k in (13, 14):               # ERC-8362: its own file, loaded only for these
-            import pqsafe_8362
-            pqsafe_8362.field(ctx, call, label, param, v, ii, out)
+            import slhdsasafe_8362
+            slhdsasafe_8362.field(ctx, call, label, param, v, ii, out)
             continue
         t, kind = _text(ctx, call, param, v, ii)
         out.append((label, t, kind))
@@ -468,7 +468,7 @@ def _field(ctx, call, f, out, pick=None):
 def _carries(ctx, amt, out):
     """The ETH a call that can't be read carries, red."""
     if amt:
-        import pqsafe as A
+        import slhdsasafe as A
         out.append(("", "+ %s %s" % (A.amount(amt, 18), ctx.coin), "warn"))
 
 
@@ -492,7 +492,7 @@ def _calldata(ctx, call, label, param, data, i, out):
             out.append(("", {2: "DELEGATECALL: can do anything", 3: "creates a contract", 4: "creates a contract",
                              5: "CALLCODE: can do anything"}.get(op, "an unknown operation"), "warn"))
     if not len(data):                   # no data: ETH sent to it and nothing else (a batch's plain send)
-        import pqsafe as A
+        import slhdsasafe as A
         sub = [("", "%s %s" % (A.amount(amt, 18), ctx.coin), _amount(I.of(ctx.coin)))] if amt else []
         out.append((label, ("call", "Send" if amt else "Call with no data", None, sub + [("To", _hex(callee), "addr")], callee), "call"))
         return
@@ -528,26 +528,26 @@ def _calldata(ctx, call, label, param, data, i, out):
 
 
 def _key(ctx, to):
-    """The address a call's descriptor is under: this Safe calling itself is under pqsafe_book.THIS_SAFE."""
+    """The address a call's descriptor is under: this Safe calling itself is under slhdsasafe_book.THIS_SAFE."""
     if _hex(to) == ctx.tx["safe"].lower():
-        import pqsafe_book
-        return _raw(pqsafe_book.THIS_SAFE)
+        import slhdsasafe_book
+        return _raw(slhdsasafe_book.THIS_SAFE)
     return to
 
 
 def _find(ctx, chain, to, sel):
     """The descriptor for a call: under its own address (this Safe's under THIS_SAFE), else the one for any
-    contract of its kind (pqsafe_book.ANY: the registry's ERC-20 transfer and approve)."""
+    contract of its kind (slhdsasafe_book.ANY: the registry's ERC-20 transfer and approve)."""
     j, t = ctx.find(ctx.descs, (chain, _key(ctx, to), sel))
     if j is None:
-        import pqsafe_book
-        j, t = ctx.find(ctx.descs, (chain, _raw(pqsafe_book.ANY), sel))
+        import slhdsasafe_book
+        j, t = ctx.find(ctx.descs, (chain, _raw(slhdsasafe_book.ANY), sel))
     return j, t
 
 
 def items(tx, bundle, small=False):
     """(intent, owner, trust, [(label, text, kind)]) for tx's call, or raises Bad. small: leave out optional fields."""
-    import pqsafe as A
+    import slhdsasafe as A
     ctx = Ctx(tx, bundle)
     ctx.small = small
     ctx.coin = A.coin(tx)
@@ -574,9 +574,9 @@ def items(tx, bundle, small=False):
 
 
 def reads(tx):
-    """A batch's calls read from their descriptors ahead of pqsafe_read (safe.confirm: in a batch, pqsafe_read loaded
+    """A batch's calls read from their descriptors ahead of slhdsasafe_read (safe.confirm: in a batch, slhdsasafe_read loaded
     first left no room to compile this module; a real wedgie, 10-27, a swap + the relay fee: MemoryError, 1784
-    bytes). {i: page or reason} by the call's place in the MultiSend batch. pqsafe_read.batch checks the batch."""
+    bytes). {i: page or reason} by the call's place in the MultiSend batch. slhdsasafe_read.batch checks the batch."""
     d, out = tx["data"], {}
     b = d[68:68 + int.from_bytes(d[36:68], "big")]
     i = 0
@@ -609,7 +609,7 @@ def read(tx, bundle):
     except (Bad, ValueError, KeyError, IndexError, TypeError) as e:
         return "descriptor: %s" % e
     from ui import INK, MUTED, GREEN_D, RED
-    from pqsafe import BIG, ADDR
+    from slhdsasafe import BIG, ADDR
     lines = []
     # calls that hand over money or the Safe itself (an approval; a module, guard or fallback): an address the
     # wedgie has no name for, and an unlimited amount, are red. Whose call it is doesn't matter: the same rule

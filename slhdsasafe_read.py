@@ -3,10 +3,10 @@
 # (safe.confirm imports it and lets it go): the app's idle heap needs room for a 6 KB USB line.
 import binascii
 from ui import INK, MUTED, GREEN_D, RED
-from pqsafe import word, hx, short, amount, coin, BIG, ADDR
+from slhdsasafe import word, hx, short, amount, coin, BIG, ADDR
 
-from pqsafe_icons import TOKENS     # tokens the wedgie knows itself: (chain, address) -> (symbol, decimals)
-from pqsafe_book import MODULE_FACTORY, ROLES_COPY, RELAY, NAMES, roles_of, init as _init
+from slhdsasafe_icons import TOKENS     # tokens the wedgie knows itself: (chain, address) -> (symbol, decimals)
+from slhdsasafe_book import MODULE_FACTORY, ROLES_COPY, RELAY, NAMES, roles_of, init as _init
 
 MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"       # the budget sends ETH through it
 # the Roles calls the limit pages read (assignRoles, enableModule, disableModule, scopeTarget, revokeTarget,
@@ -61,8 +61,8 @@ def _who(a, safe):
 
 def _bigv(tx, v, c=INK):
     """An amount of the chain's coin, big, with its picture (ETH's on an ETH chain)."""
-    import pqsafe_icons
-    return ("%s %s" % (amount(v, 18), coin(tx)), c, BIG, pqsafe_icons.of(coin(tx)))
+    import slhdsasafe_icons
+    return ("%s %s" % (amount(v, 18), coin(tx)), c, BIG, slhdsasafe_icons.of(coin(tx)))
 
 
 def _bytes_at(data, off):
@@ -175,15 +175,15 @@ def describe(tx):
             not int.from_bytes(_arg(data, 2), "big") and _bytes_at(data[4:], int.from_bytes(_arg(data, 1), "big")) == _init(safe):
         return "Daily limit", out + [("set it up", INK)]
     why = tx.get("why")                 # safe.confirm tried the descriptor first and it couldn't
-    p = tx.get("pre")                   # a batch's call, read from its descriptor first (pqsafe_7730.reads)
+    p = tx.get("pre")                   # a batch's call, read from its descriptor first (slhdsasafe_7730.reads)
     if isinstance(p, tuple):
         return p
     why = p or why
-    if tx.get("clear"):                 # an ERC-7730 descriptor came with it (pqsafe_7730: proven, or ignored)
+    if tx.get("clear"):                 # an ERC-7730 descriptor came with it (slhdsasafe_7730: proven, or ignored)
         import gc
-        gc.collect()                    # a batch: pqsafe_read is loaded too, and compiling pqsafe_7730 needs room
-        import pqsafe_7730
-        c = pqsafe_7730.read(tx, tx["clear"])
+        gc.collect()                    # a batch: slhdsasafe_read is loaded too, and compiling slhdsasafe_7730 needs room
+        import slhdsasafe_7730
+        c = slhdsasafe_7730.read(tx, tx["clear"])
         if isinstance(c, tuple):
             return c
         why = c

@@ -1,6 +1,6 @@
 # Copied from clawdbotatg/wedgie-safe de2611d (safe_wire.py) by tools/sync.py. Don't edit here.
 # Safe Signer: the ERC-7730 wire format (CBOR binding), read side. A copy of wedgie-dev wire/wire.py (keep them the
-# same: its tests are tools/test_wire.py and tools/wirechip.mjs there). Loaded only with pqsafe_7730.
+# same: its tests are tools/test_wire.py and tools/wirechip.mjs there). Loaded only with slhdsasafe_7730.
 # Spec: https://github.com/ZKNoxHQ/eth-universal-signer/blob/7730-wire-format-implementations/specs/7730_wire_format.md
 # (v 29.09.26-1, Nicolas Bacca).
 #   loads(b)              CBOR -> int, bytes, str, list, dict, None, True/False, Tag. Definite lengths only.

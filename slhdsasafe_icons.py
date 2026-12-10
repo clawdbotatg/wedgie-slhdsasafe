@@ -1,7 +1,7 @@
 # Copied from clawdbotatg/wedgie-safe de2611d (safe_icons.py) by tools/sync.py. Don't edit here.
 # Safe Signer: pictures of the main tokens, beside their amounts. Only a token built into the app (TOKENS below,
 # matched by its address on its chain) or the chain's own ETH gets one, so no token can borrow USDC's picture by
-# naming itself USDC. pqsafe_icons.bin (made by tools/icons.py): per icon 24 px then 16 px, 4 bits a pixel.
+# naming itself USDC. slhdsasafe_icons.bin (made by tools/icons.py): per icon 24 px then 16 px, 4 bits a pixel.
 
 NAMES = ("eth", "usdc", "usdt", "wbtc", "cbbtc", "dai")
 OF = {"ETH": 0, "WETH": 0, "USDC": 1, "USDT": 2, "WBTC": 3, "cbBTC": 4, "DAI": 5}
@@ -43,7 +43,7 @@ def draw(d, i, x, y, n):
     """Icon i, n px (24 or 16), at x, y."""
     import framebuf
     b = bytearray(n * n // 2)
-    with open("pqsafe_icons.bin", "rb") as f:
+    with open("slhdsasafe_icons.bin", "rb") as f:
         f.seek(i * 416 + (0 if n == 24 else 288))
         f.readinto(b)
     d.blit(framebuf.FrameBuffer(b, n, n, framebuf.GS4_HMSB), x, y, KEY)

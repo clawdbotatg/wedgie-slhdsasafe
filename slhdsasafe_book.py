@@ -1,6 +1,6 @@
 # Copied from clawdbotatg/wedgie-safe de2611d (safe_book.py) by tools/sync.py. Don't edit here.
 # Safe Signer: the addresses the wedgie knows itself, by name (ERC-7730's "local" address names). Used by the
-# descriptor reader (pqsafe_7730, an addressName) and the hand-written pages (pqsafe_read). Built in, never from the host.
+# descriptor reader (slhdsasafe_7730, an addressName) and the hand-written pages (slhdsasafe_read). Built in, never from the host.
 import binascii
 
 # Candide social recovery: a wallet starts on the 7-day one; pairing a wedgie puts the owner's own recovery address
@@ -36,7 +36,7 @@ _roles_of = {}          # safe -> its Roles address (the keccaks are slow in pla
 
 def init(safe):
     """Roles.setUp(abi.encode(safe, safe, safe)): how Instant Wallet makes a Safe's own daily limit."""
-    from pqsafe import word, aword
+    from slhdsasafe import word, aword
     return binascii.unhexlify("a4f9edbf") + word(32) + word(96) + aword(safe) * 3
 
 
@@ -44,8 +44,8 @@ def roles_of(safe):
     """The address of this Safe's own daily limit (Zodiac Roles, CREATE2 by the ModuleProxyFactory, salt
     keccak(keccak(init), 0)): the limit pages say "Daily limit" only for calls to it."""
     if safe not in _roles_of:
-        from pqsafe_keccak import keccak256 as k
-        from pqsafe import word, unhex, hx
+        from slhdsasafe_keccak import keccak256 as k
+        from slhdsasafe import word, unhex, hx
         code = binascii.unhexlify("602d8060093d393df3363d3d373d3d3d363d73") + unhex(ROLES_COPY) + \
             binascii.unhexlify("5af43d82803e903d91602b57fd5bf3")
         h = k(b"\xff" + unhex(MODULE_FACTORY) + k(k(init(safe)) + word(0)) + k(code))
@@ -56,7 +56,7 @@ def roles_of(safe):
 def name(a, safe, own=False):
     """What the wedgie calls address a, or None. own: a call to this Safe itself, where its daily limit may come up
     (worked out only then: two keccaks of plain Python)."""
-    import pqsafe as A
+    import slhdsasafe as A
     s = getattr(A, "signer", None)
     if s and a == s.lower():
         return "THIS wedgie"

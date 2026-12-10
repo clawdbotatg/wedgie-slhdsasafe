@@ -1,9 +1,9 @@
 # Copied from clawdbotatg/wedgie-safe de2611d (safe_8362.py) by tools/sync.py. Don't edit here.
 # Safe Signer: the ERC-8362 draft (Custom Encoding Layout for ERC-7730, ERCs PR #1925): customEncoding (param 13)
 # and switch (param 14) in a descriptor, as wedgie-dev wire/from7730.py binds them to the wire format. Loaded by
-# pqsafe_7730 only for a field that has one (the RP2040's heap can't compile it in pqsafe_7730).
-import pqsafe_wire as w
-from pqsafe_7730 import Bad, _addr, _sub, _values, _pick, _field, _fieldat, _text
+# slhdsasafe_7730 only for a field that has one (the RP2040's heap can't compile it in slhdsasafe_7730).
+import slhdsasafe_wire as w
+from slhdsasafe_7730 import Bad, _addr, _sub, _values, _pick, _field, _fieldat, _text
 
 
 def field(ctx, call, label, param, v, i, out):
