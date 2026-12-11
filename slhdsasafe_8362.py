@@ -1,9 +1,9 @@
-# Copied from clawdbotatg/wedgie-safe de2611d (safe_8362.py) by tools/sync.py. Don't edit here.
+# Copied from clawdbotatg/wedgie-safe 73fdb89 (safe_8362.py) by tools/sync.py. Don't edit here.
 # Safe Signer: the ERC-8362 draft (Custom Encoding Layout for ERC-7730, ERCs PR #1925): customEncoding (param 13)
 # and switch (param 14) in a descriptor, as wedgie-dev wire/from7730.py binds them to the wire format. Loaded by
 # slhdsasafe_7730 only for a field that has one (the RP2040's heap can't compile it in slhdsasafe_7730).
 import slhdsasafe_wire as w
-from slhdsasafe_7730 import Bad, _addr, _sub, _values, _pick, _field, _fieldat, _text
+from slhdsasafe_7730 import Bad, _addr, _sub, _values, _pick, _field, _fieldat, _text, _same
 
 
 def field(ctx, call, label, param, v, i, out):
@@ -68,10 +68,20 @@ def switch_at(ctx, call, fi, out):
     """A switch field at ctx.b[fi], read in place: its value, then for each of its values the one case it takes."""
     b = ctx.b
     label, pj = w.load(b, w.at(b, fi, 0)), w.at(b, fi, 1)
-    if w.load(b, w.at(b, fi, 2)) is not None:
-        raise Bad("switch: visible")
-    ex = w.load(b, w.at(b, pj, 2))
-    for i, v in enumerate(_values(ctx, call, w.load(b, w.at(b, pj, 1)))):
+    vis = w.load(b, w.at(b, fi, 2))     # the same rule as any field's (slhdsasafe_7730._field). It was refused here:
+    ex = w.load(b, w.at(b, pj, 2))      # a Uniswap v4 one-pool swap ("Pay", hidden when 0) read as Unknown (12-10)
+    val = w.load(b, w.at(b, pj, 1))
+    for i, v in enumerate(_values(ctx, call, val)):
+        if vis:
+            hit = any(_same(v, c, val[0]) for c in vis[1])
+            if vis[0] == 1:             # must be: hidden, and the tx is refused if it isn't
+                if not hit:
+                    raise Bad("%s isn't what the descriptor requires" % label)
+                continue
+            if vis[0] == 2 and hit:     # if not in
+                continue
+            if vis[0] == 3 and ctx.small:   # optional: a small screen leaves it out
+                continue
         n = _key(ctx, call, ex, i)
         ci = None
         for c in w.elements(b, w.at(b, pj, 3)):

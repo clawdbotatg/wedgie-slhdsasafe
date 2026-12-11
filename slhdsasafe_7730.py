@@ -1,4 +1,4 @@
-# Copied from clawdbotatg/wedgie-safe de2611d (safe_7730.py) by tools/sync.py. Don't edit here.
+# Copied from clawdbotatg/wedgie-safe 73fdb89 (safe_7730.py) by tools/sync.py. Don't edit here.
 # Safe Signer: clear signing from ERC-7730 descriptors, in the wire format (Bacca's CBOR binding, v 29.09.26-1).
 # The host sends a bundle with the transaction (safe_clear): {8: [token-information], 13: [transaction-info]}, every
 # structure signed with algorithm 4, a Merkle proof to a root built into this app (slhdsasafe_roots.py, made by

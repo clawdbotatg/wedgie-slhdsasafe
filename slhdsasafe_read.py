@@ -1,4 +1,4 @@
-# Copied from clawdbotatg/wedgie-safe de2611d (safe_read.py) by tools/sync.py. Don't edit here.
+# Copied from clawdbotatg/wedgie-safe 73fdb89 (safe_read.py) by tools/sync.py. Don't edit here.
 # Safe Signer: reading a transaction into pages (describe, batch, fold). Loaded only while a question is up
 # (safe.confirm imports it and lets it go): the app's idle heap needs room for a 6 KB USB line.
 import binascii

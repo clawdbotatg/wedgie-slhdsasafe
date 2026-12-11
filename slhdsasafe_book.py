@@ -1,4 +1,4 @@
-# Copied from clawdbotatg/wedgie-safe de2611d (safe_book.py) by tools/sync.py. Don't edit here.
+# Copied from clawdbotatg/wedgie-safe 73fdb89 (safe_book.py) by tools/sync.py. Don't edit here.
 # Safe Signer: the addresses the wedgie knows itself, by name (ERC-7730's "local" address names). Used by the
 # descriptor reader (slhdsasafe_7730, an addressName) and the hand-written pages (slhdsasafe_read). Built in, never from the host.
 import binascii

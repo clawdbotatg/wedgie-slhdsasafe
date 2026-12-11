@@ -1,4 +1,4 @@
-# Copied from clawdbotatg/wedgie-safe edf7186 (safe_key.py) by tools/sync.py. Don't edit here.
+# Copied from clawdbotatg/wedgie-safe 73fdb89 (safe_key.py) by tools/sync.py. Don't edit here.
 # Safe Signer's key: made once, locked for good, in a Trust M or an ATECC608. Loaded only at start and when
 # the key is made, then dropped. The chip is the only truth; the Pico keeps nothing about the key.
 #
