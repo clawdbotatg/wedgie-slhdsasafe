@@ -968,16 +968,36 @@ SWAP_OWNER = b"\xe3\x18\xb5\x2b"      # swapOwner(address prev, address old, add
 MULTISEND = b"\x8d\x80\xff\x0a"       # multiSend(bytes)
 
 
-def _new_owners(safe, to, data, deep=0):
-    """Every address a call would make an owner of this Safe: the Safe calling itself, alone or inside a batch
-    (MultiSend's packed calls: operation, to, value, length, data)."""
-    out = []
+SELF_RED = {b"\x61\x0b\x59\x25": "module", b"\xe1\x9a\x9d\xd9": "guard", b"\xf0\x8a\x03\x23": "handler",
+            b"\xe0\x68\xdf\x37": "guard"}     # enableModule, setGuard, setFallbackHandler, setModuleGuard (address)
+REMOVE_OWNER = b"\xf8\xdc\x5d\xd9"    # removeOwner(address prev, address owner, uint256)
+THRESHOLD = b"\x69\x4e\x80\xc3"       # changeThreshold(uint256)
+
+
+def _control(safe, to, data, deep=0):
+    """Every way a call changes who controls this Safe, as (kind, address): the Safe calling itself, alone or
+    inside a batch (MultiSend's packed calls: operation, to, value, length, data). Kinds: owner (a new one),
+    gone (an owner removed), module / guard / handler (turned on), count (owners needed), rules (a call to its
+    spending rules or the factory that makes them), recovery (a call to a recovery module)."""
+    out, sel = [], bytes(data[:4])
     if to == safe or (deep and to == "0x" + "0" * 40):     # in a batch MultiSend 1.5.0 reads to = 0 as the Safe
-        if data[:4] == ADD_OWNER and len(data) >= 36:
-            out.append(hx(data[16:36]))
-        elif data[:4] == SWAP_OWNER and len(data) >= 100:
-            out.append(hx(data[80:100]))
-    if data[:4] == MULTISEND and len(data) >= 68 and deep < 2:
+        if sel == ADD_OWNER and len(data) >= 36:
+            out.append(("owner", hx(data[16:36])))
+        elif sel == SWAP_OWNER and len(data) >= 100:
+            out.append(("owner", hx(data[80:100])))
+        elif sel == REMOVE_OWNER and len(data) >= 68:
+            out.append(("gone", hx(data[48:68])))
+        elif sel in SELF_RED and len(data) >= 36:
+            out.append((SELF_RED[sel], hx(data[16:36])))
+        elif sel == THRESHOLD:
+            out.append(("count", ""))
+    elif len(data) >= 4:
+        import slhdsasafe_book as B
+        if to in B.RECOVERY:
+            out.append(("recovery", to))
+        elif to == B.MODULE_FACTORY or (hx(sel)[2:] in ROLES_SELS and to == B.roles_of(safe)):
+            out.append(("rules", to))
+    if sel == MULTISEND and len(data) >= 68 and deep < 2:
         n = int.from_bytes(data[36:68], "big")
         b = memoryview(data)[68:68 + n]
         at = 0
@@ -985,21 +1005,47 @@ def _new_owners(safe, to, data, deep=0):
             ln = int.from_bytes(b[at + 53:at + 85], "big")
             if at + 85 + ln > len(b):
                 break
-            out += _new_owners(safe, hx(b[at + 1:at + 21]), bytes(b[at + 85:at + 85 + ln]), deep + 1)
+            out += _control(safe, hx(b[at + 1:at + 21]), bytes(b[at + 85:at + 85 + ln]), deep + 1)
             at += 85 + ln
     return out
 
 
+# the Safe's spending rules (Zodiac Roles): the selectors the reader knows (slhdsasafe_read.ROLES_SELS)
+ROLES_SELS = ("957ed2b3", "610b5925", "e009cfde", "0c6c76b8", "0172a43a", "7508dd98", "a8ec43ee", "2916a9af")
+CONTROL = {"module": ["Turns on a module:", "It can take everything."],
+           "guard": ["Sets a guard:", "It can lock this Safe."],
+           "handler": ["Sets a fallback handler:", "It can take everything."],
+           "rules": ["Changes who may spend", "with no wedgie, through:", "It can take everything."],
+           "recovery": ["Changes who can recover", "this Safe, through:", "They can take everything."]}
+
+
 def risks(tx):
     """What no page of the reader says: (level, groups of lines). A gas refund can take everything (2).
-    A new owner that is not this wedgie's takes the Safe (2: audit 12-10, A1). The SLH-DSA key signing alone
+    A new owner that is not this wedgie's takes the Safe (2: audit 12-10, A1); so does a module, a guard, a
+    fallback handler, spending rules, a recovery change, or this wedgie's owner removed (2: this app's audit, S1, S2, S4). The SLH-DSA key signing alone
     when this wedgie has a chip key (1: A3). safeTxGas not 0 (1: A6). A chain this app has no name for (1)."""
     lv, g, z = 0, [], "0x" + "0" * 40
     mine = (owner or "").lower()
-    for a in _new_owners(tx["safe"], tx["to"], tx["data"] or b""):
-        if a != mine:                   # whoever holds that address owns the Safe after this
-            lv = 2
-            g.append(["A new owner that is", "NOT this wedgie:"] + _rows(_checksum(a)) + ["It can take everything."])
+    seen = []
+    for kind, a in _control(tx["safe"], tx["to"], tx["data"] or b""):
+        if (kind, a) in seen:
+            continue
+        seen.append((kind, a))
+        if kind == "owner":
+            if a != mine:               # whoever holds that address owns the Safe after this
+                lv = 2
+                g.append(["A new owner that is", "NOT this wedgie:"] + _rows(_checksum(a)) + ["It can take everything."])
+        elif kind == "gone":
+            if a == mine:               # any owner left then holds the Safe alone (audit 12-10 of this app, S4)
+                lv = 2
+                g.append(["Removes THIS wedgie as an", "owner. The owners left", "keep everything."])
+        elif kind == "count":
+            lv = lv or 1
+            g.append(["Changes how many owners", "must sign."])
+        else:                           # a module, a guard, a handler, spending rules, recovery (S1, S2): red
+            lv = 2                      # whatever name the reader has for the address
+            t = CONTROL[kind]
+            g.append(t[:-1] + _rows(_checksum(a)) + t[-1:])
     if curve and not tx.get("both"):
         lv = lv or 1
         g.append(["Signed by the SLH-DSA key", "alone, not the chip key."])
@@ -1185,10 +1231,14 @@ def on_sign(mid, t):
             return
         raise
     finally:                            # signed, refused by the chip, or broke: the secret is wiped
-        if f:
-            f.close()
-        f = line = bar = None
-        _empty_sig()
+        try:                            # a flash that fails here must not skip the wipes below (audit, F4)
+            if f:
+                f.close()
+            f = line = bar = None
+            _empty_sig()
+        except OSError as e:
+            print("slhdsasafe: sig.bin:", e)
+            f = line = bar = None
         if part:                        # a part that never left (a fault, a break): not kept
             for i in range(len(part)):
                 part[i] = 0

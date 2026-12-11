@@ -2,7 +2,7 @@
 
 A wedgie app that signs Safe transactions with a post-quantum key on the NIST standard: SLH-DSA-SHA2-128f
 (FIPS 205). Hashes only (SHA-256).
-**A test. Not audited. Small money only.**
+**A test. No human audit (four model reviews: `AUDIT.md`). Small money only.**
 
 Use it at [wedgie.dev/slhdsasafe](https://wedgie.dev/slhdsasafe). The plan: [wedgie.dev/pq](https://wedgie.dev/pq).
 The contracts and the signer's C source: [wedgie-pq](https://github.com/clawdbotatg/wedgie-pq) (`mp/slh`).
@@ -46,7 +46,7 @@ Ethereum Foundation's). A wedgie runs one of the two at a time.
 - The key is PQ Safe Signer 12's (the same labels on the same seed), so a Safe made with version 12 is found
   again at wedgie.dev/slhdsasafe. PQ Safe Signer 14's leanSPHINCS key is another key from the same seed.
 - For Safe 1.4.1 and later only.
-- `SlhSigner`, `BothSigner` and `BothSafeFactory` are ours and not audited.
+- `SlhSigner`, `BothSigner` and `BothSafeFactory` are ours. No human audit; a model review found no High or Medium (`audit/contracts.md`).
 - Nothing is saved but the public keys (`/saves/slhdsasafe/`). An install or update never touches them.
 
 ## Files
