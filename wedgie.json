@@ -2,7 +2,7 @@
   "apps": [
     {
       "mod": "slhdsasafe",
-      "name": "SLH-DSA Safe Signer",
+      "name": "SLH-DSA Safe",
       "about": "A test: sign Safe transactions with a post-quantum key on the NIST standard (SLH-DSA). Small money only. wedgie.dev/slhdsasafe",
       "files": [
         "slhdsasafe.mpy",
