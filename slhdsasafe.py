@@ -67,9 +67,9 @@ LABEL_B = b"slh-dsa safe owner 0 b"
 FORS, LAYERS = 33, 22   # the parts of a 128f signature after R: 33 of 112 bytes, then 22 of 608
 # as Safe Signer's: the reader says a chain's name and its coin from these
 CHAINS = {1: "Ethereum", 10: "Optimism", 56: "BNB Chain", 100: "Gnosis", 137: "Polygon", 146: "Sonic", 999: "HyperEVM",
-          4663: "Robinhood", 5042: "Arc", 8453: "Base", 9745: "Plasma", 42161: "Arbitrum", 42220: "Celo",
+          4217: "Tempo", 4663: "Robinhood", 5042: "Arc", 8453: "Base", 9745: "Plasma", 42161: "Arbitrum", 42220: "Celo",
           43114: "Avalanche", 84532: "Base Sepolia", 11155111: "Sepolia"}
-NATIVE = {56: "BNB", 100: "XDAI", 137: "POL", 146: "S", 999: "HYPE", 5042: "USDC", 9745: "XPL", 42220: "CELO",
+NATIVE = {56: "BNB", 100: "XDAI", 137: "POL", 146: "S", 999: "HYPE", 4217: "USD", 5042: "USDC", 9745: "XPL", 42220: "CELO",
           43114: "AVAX"}
 DOMAIN = binascii.unhexlify("47e79534a245952e8b16893a336b85a3d9ea9fa8c573f3d803afb92a79469218")
 SAFE_TX = binascii.unhexlify("bb8310d486368db6bd6f849402fdd73ad53d316b5a4b2644ad6efe0f941286d8")
