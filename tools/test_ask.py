@@ -21,6 +21,9 @@ def wrap(s, n):                         # ui.wrap: whole words, lines of at most
 def lists(n):                           # every list of plain strings an argument can be (both sides of an if)
     if isinstance(n, ast.IfExp):
         return lists(n.body) + lists(n.orelse)
+    if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):      # a list + (one of several): each sum.
+        return [a + b for a in lists(n.left) for b in lists(n.right)]  # Version 1's "Make a new key?" was one,
+                                                                    # unchecked, 2 lines too tall (Austin, 12-12)
     try:
         return [ast.literal_eval(n)]
     except Exception:

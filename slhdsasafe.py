@@ -56,7 +56,7 @@ import save
 import ui
 from ui import WHITE, INK, MUTED, GREY, GREEN, GREEN_D, RED
 
-FW = "slhdsasafe-1"
+FW = "slhdsasafe-2"
 ASK_MS = 120000
 SIG = 17088
 SCHEME = "slh-dsa-sha2-128f"
@@ -1264,7 +1264,7 @@ def on_make(mid):
         have = seeded()
         # ours: this app put the secret there (a "Make the key" that was cut short)
         ours = have and save.load("mine", False)
-        if not ask("Make a new key?", ["It takes a minute.", "Keep the wedgie plugged in."] + (["", "From this wedgie's own", "secret, locked in the chip."] if ours else ["", "It writes a new secret", "into the secure chip and", "locks it there for good."] if not have else ["", "From a secret that is", "already in the secure chip", "(PQ Safe Signer's is this).", "Not put there by you? It", "may be known. Press no."]), "make it"):
+        if not ask("Make a new key?", ["It takes a minute.", "Keep the wedgie plugged in."] + (["", "From this wedgie's own", "secret, locked in the chip."] if ours else ["", "It writes a new secret", "into the secure chip and", "locks it there for good."] if not have else ["", "From a secret already in", "the chip. PQ Safe Signer's", "is this one. Not put there", "by you? Press no."]), "make it"):
             W.send({"id": mid, "type": "refused"})
             return
         ui.progress("Making the key", "", False)
